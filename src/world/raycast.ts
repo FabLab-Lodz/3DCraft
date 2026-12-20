@@ -76,6 +76,32 @@ export function raycastVoxel(
     return null
 }
 
+/** A cell on the y = 0 ground plane the ray crosses, for placing the first block. */
+export interface GroundHit {
+    x: number
+    z: number
+}
+
+/**
+ * Intersect the ray with the ground plane y = 0. Used when the build area is
+ * empty, where raycastVoxel has nothing to hit yet. Returns the integer cell
+ * under the ray within [0, size) on both axes and within maxDistance, or null.
+ */
+export function raycastGroundPlane(
+    origin: THREE.Vector3,
+    direction: THREE.Vector3,
+    maxDistance: number,
+    size: number,
+): GroundHit | null {
+    if (direction.y >= 0 || origin.y <= 0) return null // not looking down at the floor
+    const t = -origin.y / direction.y
+    if (t > maxDistance) return null
+    const x = Math.floor(origin.x + direction.x * t)
+    const z = Math.floor(origin.z + direction.z * t)
+    if (x < 0 || x >= size || z < 0 || z >= size) return null
+    return { x, z }
+}
+
 /** Distance from origin coordinate to the boundary in direction step. */
 function boundaryDistance(origin: number, voxel: number, step: number): number {
     return step > 0 ? voxel + 1 - origin : origin - voxel

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { CHUNK_SIZE, PlaceholderWorld } from './world/chunk'
 import { PLAYER_EYE_HEIGHT, PLAYER_HALF_WIDTH, PLAYER_HEIGHT } from './world/collision'
-import { raycastVoxel, type VoxelHit } from './world/raycast'
+import {raycastGroundPlane, raycastVoxel, type GroundHit, type VoxelHit} from './world/raycast'
 import {FirstPersonControls} from "./camera/firstPerson";
 import {buildBinarySTL} from "./export/stl";
 import {Vector3} from "three";
@@ -76,6 +76,10 @@ const lookDirection = new THREE.Vector3()
 // The voxel under the crosshair this frame; clicks act on it.
 let hit: VoxelHit | null = null
 
+// When the build area is empty there is nothing to raycast against, so the
+// ray hits the y = 0 ground plane instead and the next block goes there.
+let groundHit: GroundHit | null = null
+
 /** True if the unit cube at (x, y, z) would overlap the player's body. */
 function insidePlayer(x: number, y: number, z: number): boolean {
   const feetY = camera.position.y - PLAYER_EYE_HEIGHT
@@ -91,18 +95,28 @@ const MOUSE_HOLD_BUTTON_DELAY = 200 // ms between breaks while LMB is held
 
 /** Apply one click action: button 0 breaks, button 2 places. */
 function act(button: number): void {
-  if (!hit) return
   if (button === 0) {
-    world.removeBlock(hit.x, hit.y, hit.z)
-  } else if (button === 2) {
-    const x = hit.x + hit.nx
-    const y = hit.y + hit.ny
-    const z = hit.z + hit.nz
-    if (y < 0) return // keep the world above the ground plane
-    if (insidePlayer(x, y, z)) return
-    world.setBlock(x, y, z, 0xffffff)
+    if (hit) world.removeBlock(hit.x, hit.y, hit.z)
+    return
   }
+  if (button !== 2) return
+
+  // First block: place on the ground grid when the build area is empty.
+  if (!hit) {
+    if (!groundHit) return
+    if (insidePlayer(groundHit.x, 0, groundHit.z)) return
+    world.setBlock(groundHit.x, 0, groundHit.z)
+    return
+  }
+
+  const x = hit.x + hit.nx
+  const y = hit.y + hit.ny
+  const z = hit.z + hit.nz
+  if (y < 0) return // keep the world above the ground plane
+  if (insidePlayer(x, y, z)) return
+  world.setBlock(x, y, z)
 }
+
 
 let holdTimer: number | null = null
 
@@ -157,6 +171,9 @@ renderer.setAnimationLoop(() => {
   controls.update(dt)
   camera.getWorldDirection(lookDirection)
   hit = raycastVoxel(camera.position, lookDirection, REACH, isSolid)
+  groundHit = world.count === 0
+      ? raycastGroundPlane(camera.position, lookDirection, REACH, CHUNK_SIZE)
+      : null
 
   if (hit) {
     highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5)
@@ -173,11 +190,18 @@ renderer.setAnimationLoop(() => {
         hit.z + 0.5 + hit.nz * 2,
     )
     facePatch.visible = true
+  } else if (groundHit) {
+    // Ghost box on the ground cell where the first block would land.
+    highlight.position.set(groundHit.x + 0.5, 0.5, groundHit.z + 0.5)
+    highlight.visible = true
+    facePatch.position.set(groundHit.x + 0.5, 0.005, groundHit.z + 0.5)
+    facePatch.rotation.set(-Math.PI / 2, 0, 0)
+    facePatch.visible = true
   } else {
     highlight.visible = false
     facePatch.visible = false
   }
-  crosshair?.classList.toggle('on', hit !== null)
+  crosshair?.classList.toggle('on', hit !== null || groundHit !== null)
 
   // Stats, refreshed about twice a second.
   frames++
@@ -215,3 +239,9 @@ function exportSTL(): void {
 
 exportBtn?.addEventListener('click', exportSTL)
 
+const clearBtn = document.getElementById('clear-btn') as HTMLButtonElement | null
+
+clearBtn?.addEventListener('click', () => {
+  stopHold()
+  world.clear()
+})

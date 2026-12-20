@@ -59,6 +59,18 @@
         padding: 5px 12px; font: inherit; cursor: pointer;
       }
       #export button:hover { background: #3a72a8; }
+      #menu {
+        position: fixed; top: 12px; left: 12px;
+        display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+        padding: 8px 12px; border-radius: 8px;
+        background: rgba(16, 20, 24, 0.78);
+        font: 13px/1.4 system-ui, sans-serif; color: #dfe6ee;
+      }
+      #menu button {
+        background: #2f5d8a; color: #fff; border: 0; border-radius: 4px;
+        padding: 5px 12px; font: inherit; cursor: pointer;
+      }
+      #menu button:hover { background: #3a72a8; }
     </style>
   </head>
   <body>
@@ -69,6 +81,9 @@
         <kbd>Space</kbd> up &nbsp; <kbd>Shift</kbd> down &nbsp; <kbd>Esc</kbd> release mouse
         <kbd>LMB</kbd> break &nbsp; <kbd>RMB</kbd> place
       </div>
+    </div>
+    <div id="menu">
+      <button id="clear-btn">Clear all</button>
     </div>
     <div id="stats"></div>
     <div id="export">

@@ -16,85 +16,14 @@ const PALETTE = [0x8a8f98, 0x6f7680, 0xa3a8b0, 0x5f666f]
 export function hardcodedShape(): Block[] {
   const blocks: Block[] = []
 
-  const edgeInnerHalf = 8
-  const edgeColorHalf = 9
-  const edgeSkinHalf = 10
+  const edge = 10
 
   const cx = CHUNK_SIZE / 2
   const cz = CHUNK_SIZE / 2
-  const cy = 2
 
-  // inner box
-  for (let x = -edgeInnerHalf; x < edgeInnerHalf; x++) {
-    for (let z = -edgeInnerHalf; z < edgeInnerHalf; z++) {
-      for (let y = 0; y < edgeInnerHalf*2; y++) {
-        blocks.push({
-          x: x + cx,
-          y: y + cy,
-          z: z + cz,
-          color: 0xffffff,
-        })
-      }
-    }
-  }
-
-  // colored walls
-  // magenta
-  for (let x = -edgeInnerHalf - 1; x < edgeInnerHalf + 1; x++) {
-    for (let z = -edgeInnerHalf - 1; z < edgeInnerHalf + 1; z++) {
-      blocks.push({
-        x: x + cx,
-        y: 1,
-        z: z + cz,
-        color: 0xff00ff,
-      })
-      blocks.push({
-        x: x + cx,
-        y: 18,
-        z: z + cz,
-        color: 0xff00ff,
-      })
-    }
-  }
-
-  // yellow
-  for (let x = -edgeInnerHalf; x < edgeInnerHalf; x++) {
-    for (let y = 2; y < edgeColorHalf * 2; y++) {
-      blocks.push({
-        x: x + cx,
-        y: y,
-        z: 8 + cz,
-        color: 0xffff00,
-      })
-      blocks.push({
-        x: x + cx,
-        y: y,
-        z: -9 + cz,
-        color: 0xffff00,
-      })
-    }
-  }
-// cyan
-  for (let z = -edgeInnerHalf-1; z < edgeInnerHalf+1; z++) {
-    for (let y = 2; y < edgeColorHalf * 2; y++) {
-      blocks.push({
-        x: 8 + cx,
-        y: y,
-        z: z + cz,
-        color: 0x00ffff,
-      })
-      blocks.push({
-        x: -9 + cx,
-        y: y,
-        z: z + cz,
-        color: 0x00ffff,
-      })
-    }
-  }
-
-  // skin
-  for (let x = -edgeSkinHalf; x < edgeSkinHalf; x++) {
-    for (let z = -edgeSkinHalf; z < edgeSkinHalf; z++) {
+  // white
+  for (let x = -edge; x < edge; x++) {
+    for (let z = -edge; z < edge; z++) {
       blocks.push({
         x: x + cx,
         y: 0,
@@ -103,86 +32,49 @@ export function hardcodedShape(): Block[] {
       })
     }
   }
-  for (let x = -edgeSkinHalf; x < edgeSkinHalf; x++) {
-    for (let z = -edgeSkinHalf; z < -3; z++) {
+  // magenta
+  for (let x = -edge + 1; x < edge - 1; x++) {
+    for (let z = -edge + 1; z < edge - 1; z++) {
       blocks.push({
         x: x + cx,
-        y: 19,
+        y: 1,
         z: z + cz,
-        color: 0xffffff,
+        color: 0xff00ff,
       })
-      for (let z = 3; z < edgeSkinHalf; z++) {
-        blocks.push({
-          x: x + cx,
-          y: 19,
-          z: z + cz,
-          color: 0xffffff,
-        })
-        }
     }
   }
 
+  // cyan
+  for (let x = -edge + 2; x < edge - 2; x++) {
+    for (let z = -edge + 2; z < edge - 2; z++) {
+      blocks.push({
+        x: x + cx,
+        y: 2,
+        z: z + cz,
+        color: 0x00ffff,
+      })
+    }
+  }
   // yellow
-  for (let y = 1; y < edgeSkinHalf * 2; y++) {
-    for (let x = -edgeSkinHalf; x < edgeSkinHalf; x++) {
+  for (let x = -edge + 3; x < edge - 3; x++) {
+    for (let z = -edge + 3; z < edge - 3; z++) {
       blocks.push({
         x: x + cx,
-        y: y,
-        z: -10 + cz,
-        color: 0xffffff,
-      })
-      for (let x = -edgeSkinHalf; x < -2; x++) {
-        blocks.push({
-          x: x + cx,
-          y: y,
-          z: 9 + cz,
-          color: 0xffffff,
-        })
-        for (let x = 3; x < edgeSkinHalf; x++) {
-          blocks.push({
-            x: x + cx,
-            y: y,
-            z: 9 + cz,
-            color: 0xffffff,
-          })
-        }
-      }
-    }
-  }
-// cyan
-  for (let z = -edgeSkinHalf; z < edgeSkinHalf; z++) {
-    for (let y = 1; y < edgeSkinHalf * 2; y++) {
-      blocks.push({
-        x: -10 + cx,
-        y: y,
+        y: 3,
         z: z + cz,
-        color: 0xffffff,
+        color: 0xffff00,
       })
-      for (let y = 1; y < 7; y++) {
-        blocks.push({
-          x: 9 + cx,
-          y: y,
-          z: z + cz,
-          color: 0xffffff,
-        })
-      }
-      for (let y = 13; y < edgeSkinHalf*2; y++) {
-        blocks.push({
-          x: 9 + cx,
-          y: y,
-          z: z + cz,
-          color: 0xffffff,
-        })
-      }
     }
   }
-
   return blocks
 }
 
 const key = (x: number, y: number, z: number): string => `${x},${y},${z}`
 
 export class PlaceholderWorld {
+  static clearAll() {
+      throw new Error("Method not implemented.");
+  }
   /** "x,y,z" -> colour. The one source of truth for what is solid. */
   private readonly blocks = new Map<string, number>()
   /** Add this to the scene. Holds the current InstancedMesh. */
@@ -208,6 +100,13 @@ export class PlaceholderWorld {
 
   removeBlock(x: number, y: number, z: number): void {
     if (this.blocks.delete(key(x, y, z))) this.rebuild()
+  }
+
+  /** Empty the whole build area. */
+  clear(): void {
+    if (this.blocks.size === 0) return
+    this.blocks.clear()
+    this.rebuild()
   }
 
   private rebuild(): void {
@@ -245,5 +144,8 @@ export class PlaceholderWorld {
       const [x, y, z] = k.split(',').map(Number) as [number, number, number]
       yield { x, y, z, color }
     }
+  }
+  public clearAll(): void {
+    this.blocks.clear()
   }
 }
